@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NETW1015 Cybersecurity Quiz Bank</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --border-hover: #3a3a5a;
+    --text: #e8e8f0;
+    --text-dim: #8888a0;
+    --accent: #ff3a3a;
+    --accent-glow: rgba(255, 58, 58, 0.15);
+    --correct: #22c55e;
+    --correct-bg: rgba(34, 197, 94, 0.08);
+    --correct-border: rgba(34, 197, 94, 0.3);
+    --wrong: #ef4444;
+    --wrong-bg: rgba(239, 68, 68, 0.08);
+    --wrong-border: rgba(239, 68, 68, 0.3);
+    --gold: #f0c040;
+    --gold-bg: rgba(240, 192, 64, 0.08);
+    --tab-active: #ff3a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 1.5rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .header h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.15rem;
+  }
+
+  .header .subtitle {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    margin-bottom: 1.2rem;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.7rem 1.4rem;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+
+  .tab:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  /* ── Main ── */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .quiz-panel { display: none; }
+  .quiz-panel.active { display: block; }
+
+  /* ── Score Bar ── */
+  .score-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+  }
+
+  .score-bar .score-label { color: var(--text-dim); }
+  .score-bar .score-value { color: var(--gold); font-weight: 700; font-size: 1rem; }
+
+  .score-bar .reset-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.4rem 0.9rem;
+    background: rgba(255,58,58,0.1);
+    border: 1px solid rgba(255,58,58,0.25);
+    border-radius: 6px;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+  .score-bar .reset-btn:hover { background: rgba(255,58,58,0.2); }
+
+  /* ── Question Blocks ── */
+  .q-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+    transition: border-color 0.3s;
+  }
+
+  .q-block.answered-correct { border-color: var(--correct-border); background: var(--correct-bg); }
+  .q-block.answered-wrong { border-color: var(--wrong-border); background: var(--wrong-bg); }
+
+  .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+  }
+
+  .q-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    line-height: 1.55;
+  }
+
+  /* ── MCQ Options ── */
+  .options { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.7rem 1rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.88rem;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: var(--border-hover);
+    background: rgba(255,255,255,0.04);
+  }
+
+  .option.disabled { cursor: default; }
+
+  .option .letter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text-dim);
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+  }
+
+  .option.selected-correct .letter { background: var(--correct); color: #fff; }
+  .option.selected-wrong .letter { background: var(--wrong); color: #fff; }
+  .option.reveal-correct .letter { background: var(--correct); color: #fff; }
+
+  .option.selected-correct { border-color: var(--correct-border); background: var(--correct-bg); }
+  .option.selected-wrong { border-color: var(--wrong-border); background: var(--wrong-bg); }
+  .option.reveal-correct { border-color: var(--correct-border); }
+
+  .option .opt-text { flex: 1; }
+
+  /* ── Reveal Answer Button ── */
+  .reveal-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    margin-top: 0.8rem;
+    background: rgba(240,192,64,0.08);
+    border: 1px solid rgba(240,192,64,0.25);
+    border-radius: 6px;
+    color: var(--gold);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .reveal-btn:hover { background: rgba(240,192,64,0.15); }
+  .reveal-btn.hidden { display: none; }
+
+  /* ── Feedback ── */
+  .feedback {
+    margin-top: 0.8rem;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--correct-bg); border: 1px solid var(--correct-border); color: var(--correct); }
+  .feedback.wrong { background: var(--wrong-bg); border: 1px solid var(--wrong-border); color: var(--wrong); }
+
+  /* ── Section Labels ── */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(240,192,64,0.15);
+  }
+
+  /* ── Theoretical & Case Study ── */
+  .open-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .open-q .q-num { color: var(--gold); }
+
+  .open-q textarea {
+    width: 100%;
+    min-height: 120px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 0.8rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    resize: vertical;
+    line-height: 1.55;
+    margin-top: 0.5rem;
+  }
+
+  .open-q textarea:focus { outline: none; border-color: var(--border-hover); }
+
+  .model-answer {
+    margin-top: 0.8rem;
+    padding: 1rem;
+    background: var(--gold-bg);
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--text);
+    display: none;
+  }
+
+  .model-answer.show { display: block; }
+
+  .model-answer strong {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+    margin-bottom: 0.4rem;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .header { padding: 1.2rem 1rem 0; }
+    .main { padding: 1.2rem 1rem 3rem; }
+    .tab { padding: 0.6rem 1rem; font-size: 0.72rem; }
+    .q-block, .open-q { padding: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>NETW1015 — Cybersecurity Fundamentals</h1>
+    <div class="subtitle">Lecture 1 Quiz Bank · 5 Versions · Dr. Minar El-Aasser · Spring 2026</div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</div>
+
+<div class="main" id="main"></div>
+
+<script>
+const QUIZZES = [
+// ═══════════════════════════════════════════
+// VERSION A
+// ═══════════════════════════════════════════
+{
+  id: "A",
+  mcqs: [
+    { q: "Which element of information security ensures that data is accessible only to authorized individuals?", opts: ["Integrity", "Confidentiality", "Availability", "Non-Repudiation"], ans: 1, expl: "Confidentiality ensures information is accessible only to those authorized to have access." },
+    { q: "The formula ATTACK = MOTIVE + METHOD + WEAKNESS represents which relationship?", opts: ["Risk assessment model", "The attack equation involving goal, TTP, and vulnerability", "The CIA triad components", "The Cyber Kill Chain sequence"], ans: 1, expl: "An attack combines a motive (goal), method (TTPs), and weakness (vulnerability)." },
+    { q: "What does TTP stand for in cybersecurity?", opts: ["Threat, Target, Payload", "Tactics, Techniques, and Procedures", "Tracking, Tracing, and Profiling", "Testing, Tuning, and Patching"], ans: 1, expl: "TTP stands for Tactics, Techniques, and Procedures — the patterns of activities associated with threat actors." },
+    { q: "Which type of attack involves intercepting and monitoring network traffic WITHOUT modifying data?", opts: ["Active attack", "Close-in attack", "Passive attack", "Distribution attack"], ans: 2, expl: "Passive attacks do not tamper with data; they involve intercepting and monitoring network traffic." },
+    { q: "Shoulder surfing and dumpster diving are examples of:", opts: ["Insider attacks", "Active attacks", "Distribution attacks", "Close-in attacks"], ans: 3, expl: "Close-in attacks are performed when the attacker is in close physical proximity with the target." },
+    { q: "Which hacker type operates between ethical and unethical lines, often discovering vulnerabilities without permission?", opts: ["White Hat", "Black Hat", "Grey Hat", "Script Kiddie"], ans: 2, expl: "Grey Hat hackers operate between ethical and unethical lines, sometimes finding vulnerabilities without authorization." },
+    { q: "What is the PRIMARY difference between hacking and penetration testing?", opts: ["The tools used", "The authorization and intent", "The skill level required", "The target systems"], ans: 1, expl: "Hacking is unauthorized; penetration testing is conducted with explicit permission to improve security." },
+    { q: "In the Cyber Kill Chain, which stage involves creating a malicious payload using an exploit and a backdoor?", opts: ["Reconnaissance", "Weaponization", "Delivery", "Exploitation"], ans: 1, expl: "Weaponization is the stage where attackers create a deliverable malicious payload." },
+    { q: "Which of the following is a STRATEGIC cybersecurity framework?", opts: ["Cyber Kill Chain", "MITRE ATT&CK", "Diamond Model", "NIST Cybersecurity Framework"], ans: 3, expl: "NIST CSF is a strategic framework focusing on long-term goals: Identify, Protect, Detect, Respond, Recover." },
+    { q: "The Diamond Model of Intrusion Analysis has four core features. Which is NOT one of them?", opts: ["Adversary", "Capability", "Infrastructure", "Reconnaissance"], ans: 3, expl: "The four core features are Adversary, Victim, Capability, and Infrastructure. Reconnaissance is part of the Kill Chain." },
+    { q: "An IP address found in network logs that links to a known malicious server is an example of:", opts: ["Computed IoC", "Atomic IoC", "Behavioural IoC", "Configuration vulnerability"], ans: 1, expl: "Atomic indicators cannot be broken into smaller parts — IP addresses and email addresses are examples." },
+    { q: "Defense-in-Depth is best described as:", opts: ["A single strong firewall protecting all assets", "Multiple layers of security controls within a system", "Encrypting all data at rest and in transit", "Hiring ethical hackers for monthly tests"], ans: 1, expl: "Defense-in-Depth involves implementing multiple layers of protection within an information system." },
+    { q: "Which Egyptian law specifically targets cybercrimes including unauthorized access and data interception?", opts: ["Law 151/2020", "Law 175/2018", "PCI DSS", "ISO 27001"], ans: 1, expl: "Egypt's Cybercrime Law (Law 175/2018) targets 23 types of cybercrimes." },
+    { q: "In the adaptive security strategy, which phase involves continuous threat monitoring and prioritizing risks?", opts: ["Protect", "Detect", "Respond", "Predict"], ans: 1, expl: "The Detect phase involves continuous threat monitoring, prioritizing risks, and spotting compromised points." },
+    { q: "Which type of Cyber Threat Intelligence is consumed by SOC staff and IR teams and focuses on specific IoCs?", opts: ["Strategic", "Tactical", "Operational", "Technical"], ans: 3, expl: "Technical CTI focuses on specific indicators of compromise and is consumed by SOC staff and IR teams." },
+    { q: "Script Kiddies are characterized by:", opts: ["Advanced exploitation skills and custom malware", "Using pre-made scripts without understanding them", "Working for government agencies", "Operating as vigilantes against black hats"], ans: 1, expl: "Script Kiddies are inexperienced individuals using pre-made scripts or tools without understanding them." }
+  ],
+  theory: {
+    q: "Compare and contrast the five elements of information security: Confidentiality, Integrity, Availability, Authenticity, and Non-Repudiation. For each element, provide a real-world example of how it could be violated.",
+    model: "The five elements form the foundation of information security:\n\n• Confidentiality ensures only authorized users access data. Violation example: A data breach exposing customer credit card numbers.\n\n• Integrity ensures data is trustworthy and not tampered with. Violation example: An attacker modifying medical records in a hospital database.\n\n• Availability ensures systems are accessible when needed. Violation example: A DDoS attack taking down an e-commerce website during peak sales.\n\n• Authenticity ensures communications/data are genuine. Violation example: A spoofed email appearing to come from the CEO requesting wire transfers.\n\n• Non-Repudiation guarantees a sender cannot deny sending a message. Violation example: A party denying they authorized a digital transaction because digital signatures were not implemented.\n\nThe CIA triad (Confidentiality, Integrity, Availability) forms the core, while Authenticity and Non-Repudiation provide additional trust guarantees."
+  },
+  caseStudy: {
+    scenario: "A mid-sized Egyptian fintech company 'PaySafe' discovers that an employee in the IT department has been accessing customer financial records without authorization for the past 3 months. The employee used their legitimate system credentials to view data outside their job scope. Meanwhile, the company also received phishing emails targeting the finance department, with one employee clicking a malicious link that installed a keylogger on their workstation.",
+    questions: "1. Classify each of the two incidents (insider access and phishing) according to the attack classifications discussed in the lecture.\n2. Map the phishing attack to the Cyber Kill Chain stages.\n3. Which elements of information security (CIA + Authenticity + Non-Repudiation) were violated in each incident?\n4. What Egyptian cyber laws apply to these incidents?",
+    model: "1. Classification:\n• Insider access: This is an Insider Attack — involves privileged access to violate rules. It's also a passive attack (viewing/reading data without modifying it).\n• Phishing + keylogger: This is an Active Attack (malware installation) initiated through social engineering (close-in conceptually, but delivered remotely). It's also a distribution-style attack through email delivery.\n\n2. Cyber Kill Chain mapping for phishing:\n• Reconnaissance: Attacker identified the finance department as a target.\n• Weaponization: Created phishing email with a keylogger payload.\n• Delivery: Sent phishing emails to finance employees.\n• Exploitation: Employee clicked the malicious link, exploiting human vulnerability.\n• Installation: Keylogger was installed on the workstation.\n• Command & Control: Keylogger sends captured keystrokes to attacker's server.\n• Actions on Objectives: Capturing credentials and financial data.\n\n3. Elements violated:\n• Insider: Confidentiality (unauthorized access to customer data).\n• Phishing: Confidentiality (keylogger captures credentials), Integrity (potential data manipulation), Authenticity (spoofed email identity).\n\n4. Egyptian Laws:\n• Law 175/2018 (Cybercrime Law): Covers unauthorized access, data interception, and identity-related offenses.\n• Law 151/2020 (Data Protection): The company may face penalties for failing to protect customer personal data. Penalties range from 10,000 to 20 million EGP."
+  }
+},
+
+// ═══════════════════════════════════════════
+// VERSION B
+// ═══════════════════════════════════════════
+{
+  id: "B",
+  mcqs: [
+    { q: "Which element of information security guarantees that a sender cannot deny having sent a message?", opts: ["Confidentiality", "Integrity", "Authenticity", "Non-Repudiation"], ans: 3, expl: "Non-Repudiation is a guarantee that the sender cannot later deny having sent the message." },
+    { q: "HTTP, FTP, ICMP, SNMP, and SMTP being inherently insecure is an example of:", opts: ["Configuration vulnerability", "Technological vulnerability (TCP/IP protocol)", "User account vulnerability", "Network device vulnerability"], ans: 1, expl: "These are TCP/IP protocol vulnerabilities — inherently insecure protocols are a technological vulnerability." },
+    { q: "Which stage of the Cyber Kill Chain involves sending phishing emails or distributing USB drives to the target?", opts: ["Weaponization", "Delivery", "Exploitation", "Installation"], ans: 1, expl: "Delivery is when the weaponized bundle is sent to the victim using email, USB, etc." },
+    { q: "MITRE ATT&CK is best described as:", opts: ["A 7-step model for mapping cyber attack stages", "A globally-accessible knowledge base of adversary tactics and techniques", "A risk-based framework with Identify/Protect/Detect/Respond/Recover", "A diamond-shaped model for intrusion analysis"], ans: 1, expl: "MITRE ATT&CK is a globally-accessible knowledge base of adversary tactics and techniques based on real-world observations." },
+    { q: "In the Diamond Model, the 'Capability' feature represents:", opts: ["Who was behind the attack", "Where the attack was performed", "How the attack was performed (attack strategies)", "What infrastructure the adversary used"], ans: 2, expl: "Capability refers to the attack strategies or 'how' the attack was performed." },
+    { q: "Which hacker type is hired temporarily to test systems before product release?", opts: ["Red Hat Hacker", "Blue Hat Hacker", "Green Hat Hacker", "Hacktivist"], ans: 1, expl: "Blue Hat Hackers are security professionals hired temporarily to test systems before product release." },
+    { q: "An Advanced Persistent Threat (APT) is characterized by:", opts: ["Simple, one-time attacks requiring minimal skill", "Complex, multi-stage attacks often state-sponsored", "Attacks by script kiddies for fun", "Physical attacks on server rooms"], ans: 1, expl: "APTs are complex, multi-stage attacks that are often state-sponsored and involve significant resources." },
+    { q: "The Sarbanes-Oxley Act and PCI DSS are examples of:", opts: ["Tactical cybersecurity frameworks", "Cybersecurity attack methodologies", "Information security laws and standards", "AI-driven pentesting tools"], ans: 2, expl: "These are information security laws and standards discussed in the lecture." },
+    { q: "Which of the following is an example of a PASSIVE attack?", opts: ["SQL Injection", "Denial of Service", "Network traffic analysis", "Spoofing attack"], ans: 2, expl: "Network traffic analysis is a passive attack — it involves monitoring without tampering." },
+    { q: "Leaving network devices with their default passwords is classified as:", opts: ["Technological vulnerability", "Configuration vulnerability", "Inherent technology weakness", "Operating system vulnerability"], ans: 1, expl: "Default passwords and settings are a configuration vulnerability." },
+    { q: "The 'Socio-political' meta-feature in the Extended Diamond Model determines:", opts: ["The technical tools used in the attack", "The relationship between adversary and victim", "The timeline of the intrusion", "The physical infrastructure exploited"], ans: 1, expl: "Socio-political determines the relationship between the adversary and victim." },
+    { q: "Which benefit is NOT listed as a benefit of AI-Driven pentesting methodologies?", opts: ["Efficiency", "Accuracy", "Scalability", "Complete elimination of human testers"], ans: 3, expl: "The listed benefits are Efficiency, Accuracy, Scalability, and Cost-Effectiveness. AI won't replace human testers." },
+    { q: "In the adaptive security strategy, the 'Predict' phase involves:", opts: ["Implementing defense-in-depth", "Incident investigation and policy changes", "Risk and vulnerability assessment and threat intelligence", "Continuous threat monitoring"], ans: 2, expl: "The Predict phase involves risk and vulnerability assessment and threat intelligence." },
+    { q: "A computed IoC is best described as:", opts: ["An IP address linked to a known threat", "A hash value obtained from data extracted from a security incident", "A pattern combining atomic and computed indicators", "An email address from a phishing campaign"], ans: 1, expl: "Computed indicators are obtained from data extracted from a security incident, such as hash values." },
+    { q: "What is the scope of ethical hacking?", opts: ["Only testing web applications", "Risk assessment, auditing, counter fraud, and security best practices", "Replacing the organization's IT department", "Only testing physical security"], ans: 1, expl: "Ethical hacking is a crucial component of risk assessment, auditing, counter fraud, and security best practices." },
+    { q: "The Egyptian Data Protection Law (Law 151/2020) specifically:", opts: ["Targets 23 types of cybercrimes", "Regulates processing of personal data and restricts cross-border data transfers", "Establishes the NIST framework in Egypt", "Only applies to government organizations"], ans: 1, expl: "Law 151/2020 regulates processing of personal data, mandates data protection officers, and restricts cross-border transfers." }
+  ],
+  theory: {
+    q: "Explain the Cyber Kill Chain framework in detail. For each of the 7 stages, describe what happens and give one defensive measure that could disrupt the attacker at that stage.",
+    model: "The Cyber Kill Chain (developed by Lockheed Martin) maps 7 stages of a targeted attack:\n\n1. Reconnaissance: Attacker gathers information (OSINT, scanning, social engineering). Defense: Monitor for unusual scanning activity; limit publicly available information.\n\n2. Weaponization: Attacker creates malicious payload combining an exploit and backdoor. Defense: Use threat intelligence to identify known exploit kits; keep systems patched.\n\n3. Delivery: Payload is sent via phishing emails, malicious USB drives, or compromised websites. Defense: Email filtering, endpoint protection, employee security awareness training.\n\n4. Exploitation: Vulnerability is exploited to execute code on the victim's system. Defense: Patch management, application whitelisting, and endpoint detection and response (EDR).\n\n5. Installation: Malware is installed; backdoors are created for persistence. Defense: Antivirus/anti-malware, application control, monitor for unauthorized software installations.\n\n6. Command & Control (C2): Two-way communication channel established between attacker and victim system. Defense: Network monitoring for unusual outbound connections, DNS filtering, blocking known C2 domains.\n\n7. Actions on Objectives: Attacker achieves their goal (data exfiltration, destruction, lateral movement). Defense: Data Loss Prevention (DLP), network segmentation, incident response plan activation.\n\nThe key insight is that disrupting the chain at ANY stage prevents the attack from succeeding."
+  },
+  caseStudy: {
+    scenario: "A large Egyptian hospital's network was compromised. The attack began when an attacker researched the hospital's IT staff on LinkedIn and identified their email conventions. The attacker then created a fake email impersonating the hospital's software vendor, attaching a PDF that exploited a vulnerability in the outdated PDF reader used across the hospital. Once inside, the attacker installed ransomware that encrypted patient records and demanded 50 Bitcoin for decryption. The hospital's systems were down for 72 hours.",
+    questions: "1. Map each phase of this attack to the Cyber Kill Chain stages.\n2. Using the Diamond Model, identify the Adversary, Victim, Capability, and Infrastructure in this scenario.\n3. Which elements of information security were compromised?\n4. What type of vulnerability allowed this attack to succeed, and what category does it fall under?",
+    model: "1. Cyber Kill Chain Mapping:\n• Reconnaissance: Researching IT staff on LinkedIn, identifying email conventions.\n• Weaponization: Creating the malicious PDF exploiting the outdated PDF reader vulnerability.\n• Delivery: Sending the phishing email impersonating the software vendor.\n• Exploitation: PDF reader vulnerability exploited when the attachment was opened.\n• Installation: Ransomware installed on the hospital's systems.\n• C2: Ransomware communicating with attacker's server to manage encryption keys.\n• Actions on Objectives: Encrypting patient records; demanding ransom.\n\n2. Diamond Model:\n• Adversary: Unknown threat actor (likely financially motivated cybercriminal).\n• Victim: The Egyptian hospital (its staff, systems, and patient data).\n• Capability: Spearphishing, PDF exploit, ransomware deployment.\n• Infrastructure: Fake email domain, exploit kit, Bitcoin wallet for ransom.\n\n3. Elements compromised:\n• Availability (systems down for 72 hours, patient records inaccessible).\n• Confidentiality (attacker had access to patient records).\n• Integrity (data was encrypted/modified by ransomware).\n\n4. Vulnerabilities:\n• Technological vulnerability: Outdated, unpatched PDF reader software (OS/application vulnerability).\n• Configuration vulnerability: Failure to update software and lack of email filtering.\n• Human factor: Employee opened the malicious attachment (social engineering success)."
+  }
+},
+
+// ═══════════════════════════════════════════
+// VERSION C
+// ═══════════════════════════════════════════
+{
+  id: "C",
+  mcqs: [
+    { q: "Information security refers to protection from unauthorized access, disclosure, alteration, and:", opts: ["Encryption", "Destruction", "Authentication", "Monitoring"], ans: 1, expl: "Information security protects from unauthorized access, disclosure, alteration, and destruction." },
+    { q: "Which attack classification involves tampering with hardware or software PRIOR to installation?", opts: ["Insider attack", "Active attack", "Distribution attack", "Passive attack"], ans: 2, expl: "Distribution attacks occur when attackers tamper with hardware or software prior to installation." },
+    { q: "A hacktivist is best described as:", opts: ["A hacker motivated by financial gain", "A politically or socially motivated individual promoting a cause", "A security professional hired to test systems", "A newcomer learning hacking techniques"], ans: 1, expl: "Hacktivists are politically or socially motivated individuals or groups promoting a cause or social justice." },
+    { q: "In the Cyber Kill Chain, at which stage does the attacker establish a two-way communication channel?", opts: ["Installation", "Exploitation", "Command and Control", "Actions on Objectives"], ans: 2, expl: "Command and Control is where the attacker creates a two-way communication channel with the victim's system." },
+    { q: "The NIST Cybersecurity Framework's core functions are:", opts: ["Plan, Do, Check, Act", "Identify, Protect, Detect, Respond, Recover", "Reconnaissance, Weaponize, Deliver, Exploit", "Adversary, Victim, Capability, Infrastructure"], ans: 1, expl: "NIST CSF core functions: Identify, Protect, Detect, Respond, and Recover." },
+    { q: "Which vulnerability type arises from misconfiguring internet services like IIS, Apache, or FTP?", opts: ["TCP/IP protocol vulnerability", "Operating system vulnerability", "Internet service misconfiguration", "Network device vulnerability"], ans: 2, expl: "Internet service misconfiguration is a configuration vulnerability that poses serious security risks." },
+    { q: "Red Hat Hackers are characterized by:", opts: ["Testing systems before product release", "Targeting black hat hackers using aggressive methods", "Learning hacking techniques as newcomers", "Working for government agencies for espionage"], ans: 1, expl: "Red Hat Hackers are vigilantes targeting black hat hackers using aggressive methods." },
+    { q: "Ethical hackers must follow a Nondisclosure Agreement (NDA) primarily to:", opts: ["Gain higher payment for their services", "Maintain confidentiality of test results and company data", "Ensure they can publish findings publicly", "Share information with other security firms"], ans: 1, expl: "Ethical hackers must follow an NDA to maintain confidentiality — they must not disclose information to third parties." },
+    { q: "Which IoC category includes URLs, domain names, and IP addresses?", opts: ["Email Indicators", "Network Indicators", "Host-Based Indicators", "Behavioural Indicators"], ans: 1, expl: "Network Indicators include URLs, domain names, and IP addresses." },
+    { q: "ISO/IEC 27001 is best described as:", opts: ["A voluntary risk-based cybersecurity framework", "An auditable certification for Information Security Management Systems", "A tactical framework for mapping attack stages", "An Egyptian cyber law"], ans: 1, expl: "ISO/IEC 27001 establishes, implements, maintains, and improves an ISMS — it's an auditable certification." },
+    { q: "In the attack classification based on sophistication, which type involves complex multi-stage attacks?", opts: ["Basic Attacks", "One-time Attacks", "Advanced Persistent Threats (APTs)", "Close-in Attacks"], ans: 2, expl: "APTs are complex, multi-stage attacks often state-sponsored with significant resources and planning." },
+    { q: "The 'Technology' meta-feature in the Extended Diamond Model determines:", opts: ["The relationship between adversary and victim", "The relationship between infrastructure and capabilities", "The timestamp of the attack", "The identity of the attacker"], ans: 1, expl: "Technology determines the relationship between infrastructure and capabilities." },
+    { q: "Which of the following is NOT a motive behind information security attacks?", opts: ["Demanding ransom", "Improving organizational security", "Disrupting business continuity", "Propagating political beliefs"], ans: 1, expl: "Improving organizational security is the goal of ethical hacking, not an attack motive." },
+    { q: "Privilege escalation techniques are primarily used during which Cyber Kill Chain stage?", opts: ["Reconnaissance", "Weaponization", "Command and Control", "Delivery"], ans: 2, expl: "Privilege escalation techniques are applied during the Command and Control stage." },
+    { q: "The PRE-ATT&CK matrix in MITRE covers which phases of the Cyber Kill Chain?", opts: ["Deliver through Actions on Objectives", "Reconnaissance and Weaponize", "Only the Installation phase", "Command and Control only"], ans: 1, expl: "PRE-ATT&CK covers the early stages: Reconnaissance and Weaponize." },
+    { q: "What is the main limitation of ethical hacking mentioned in the lecture?", opts: ["It is always illegal", "It can completely secure any system", "An ethical hacker can only help understand the security system; safeguards are up to the organization", "It replaces the need for security policies"], ans: 2, expl: "An ethical hacker can only help the organization understand its security system; placing safeguards is up to the organization." }
+  ],
+  theory: {
+    q: "Differentiate between Tactical Frameworks and Strategic Frameworks in cybersecurity. Provide two examples of each, and explain when an organization would choose one over the other.",
+    model: "Tactical Frameworks:\n• Focus on implementation and execution of specific security actions.\n• Address short-term goals and specific vulnerability/attack scenarios.\n• Concerned with security measures, techniques, and procedures to mitigate risks.\n• Examples: Cyber Kill Chain (maps attack stages to enable detection/disruption), MITRE ATT&CK (knowledge base of adversary TTPs for threat modeling), Diamond Model (analyzes intrusion events through four features).\n\nStrategic Frameworks:\n• Focus on overall vision, direction, and long-term organizational goals.\n• Provide guidelines, principles, and practices at a broader level.\n• Concerned with policies and guiding principles for overall security posture.\n• Examples: NIST CSF (flexible risk-based approach: Identify/Protect/Detect/Respond/Recover), ISO/IEC 27001 (auditable ISMS certification), COBIT (IT governance aligned with business objectives).\n\nWhen to choose:\n• Tactical: When responding to specific incidents, building SOC detection rules, or analyzing a particular threat actor's behavior. For example, using MITRE ATT&CK to map a recent breach.\n• Strategic: When building or maturing an organization's overall security program, seeking certification, or aligning security with business goals. For example, implementing NIST CSF company-wide.\n\nOrganizations often use both: strategic frameworks for governance and tactical frameworks for day-to-day operations."
+  },
+  caseStudy: {
+    scenario: "An Egyptian e-commerce startup 'ShopNile' experiences the following events over one week:\n- Day 1: Security logs show multiple failed login attempts from various international IP addresses targeting admin accounts.\n- Day 3: A customer service employee receives an email from 'IT Support' asking them to update their password via a link. The employee complies.\n- Day 5: The company discovers unusual database queries extracting large volumes of customer data including names, emails, and payment card information.\n- Day 7: Customer complaints flood in about unauthorized charges on their credit cards.",
+    questions: "1. Identify the IoCs (Indicators of Compromise) present in this scenario and classify each by category (Email, Network, Host-Based, or Behavioural).\n2. Which elements of information security were violated at each stage?\n3. Under Egyptian cyber law, what violations occurred and what penalties could apply?\n4. Recommend three specific security controls that could have prevented this attack.",
+    model: "1. IoCs identified:\n• Multiple login failures from international IPs → Network Indicator (IP addresses) + Behavioural Indicator (brute force pattern).\n• Phishing email from fake 'IT Support' → Email Indicator (sender address, subject, malicious link).\n• Unusual database queries with large read volumes → Behavioural Indicator (increased database read volume).\n• Unauthorized data extraction → Host-Based Indicator (unusual process activity) + Behavioural Indicator.\n\n2. Elements violated:\n• Day 1: Attempted violation of Confidentiality (brute force on admin accounts).\n• Day 3: Authenticity violated (spoofed email), Confidentiality compromised (credentials stolen via phishing).\n• Day 5: Confidentiality and Integrity violated (unauthorized data access and extraction).\n• Day 7: Confidentiality fully breached (customer financial data exposed and misused).\n\n3. Egyptian Cyber Law:\n• Law 175/2018: Unauthorized access (Art. related to system penetration), data interception, identity theft. Penalties: Fines from 10,000 to 20 million EGP plus imprisonment.\n• Law 151/2020: Failure to protect personal data, potentially unauthorized cross-border data transfer. Data protection officer obligations not met.\n• PCI DSS non-compliance (handling payment card data insecurely).\n\n4. Recommended controls:\n• Multi-Factor Authentication (MFA) on all admin and employee accounts — would have stopped the credential theft from being useful.\n• Email security gateway with anti-phishing filters and employee security awareness training.\n• Database Activity Monitoring (DAM) with alerts for unusual query patterns and volume.\n• Additional: Rate limiting on login attempts, network segmentation, and encryption of stored payment data."
+  }
+},
+
+// ═══════════════════════════════════════════
+// VERSION D
+// ═══════════════════════════════════════════
+{
+  id: "D",
+  mcqs: [
+    { q: "Availability in information security ensures that:", opts: ["Data is genuine and unaltered", "Systems are accessible when required by authorized users", "Information is accessible only to authorized individuals", "Senders cannot deny sending messages"], ans: 1, expl: "Availability ensures systems responsible for delivering, storing, and processing information are accessible when required." },
+    { q: "A DoS attack that overwhelms a service with traffic is classified as:", opts: ["Passive attack", "Close-in attack", "Active attack", "Insider attack"], ans: 2, expl: "Active attacks tamper with data or disrupt communication/services between systems." },
+    { q: "State-sponsored hackers are primarily motivated by:", opts: ["Thrill and fun", "Learning and curiosity", "National security, espionage, and political objectives", "Promoting social justice"], ans: 2, expl: "State-sponsored hackers are motivated by national security, espionage, and political objectives." },
+    { q: "Which of the following is a technical skill required for a pentester?", opts: ["Strong work ethics", "Awareness of local laws", "In-depth knowledge of networking concepts", "Ability to learn new technologies"], ans: 2, expl: "In-depth knowledge of networking concepts, technologies, and related hardware/software is a technical skill." },
+    { q: "In the Cyber Kill Chain, 'Actions on Objectives' refers to:", opts: ["Gathering initial intelligence about the target", "Installing backdoors on compromised systems", "Performing actions to achieve intended goals like data theft or disruption", "Creating malicious payloads"], ans: 2, expl: "Actions on Objectives is the final stage where the attacker achieves their intended goals." },
+    { q: "Cyber Threat Intelligence (CTI) primarily aims to:", opts: ["Replace security teams with AI", "Make organizations aware of threats and develop proactive security", "Eliminate all vulnerabilities from systems", "Only respond to attacks after they occur"], ans: 1, expl: "CTI aims to make organizations aware of existing/emerging threats and prepare proactive cybersecurity posture." },
+    { q: "Which is an example of a Behavioural Indicator of Compromise?", opts: ["An IP address associated with a C2 server", "A file hash matching known malware", "A document executing a PowerShell script", "A sender's email address from a phishing campaign"], ans: 2, expl: "Behavioural indicators include patterns like documents executing PowerShell scripts or remote command execution." },
+    { q: "COBIT focuses primarily on:", opts: ["Mapping attack stages in a kill chain", "Comprehensive IT governance and alignment with business objectives", "Specific indicators of compromise", "Physical security of data centers"], ans: 1, expl: "COBIT focuses on comprehensive IT governance, management, and alignment with business objectives." },
+    { q: "The Egyptian NTRA (National Telecom Regulatory Authority) is responsible for:", opts: ["Issuing ISO certifications", "Supervising service providers and enforcing website blocking", "Training ethical hackers", "Developing the MITRE ATT&CK framework"], ans: 1, expl: "NTRA supervises service providers and enforces website blocking in Egypt." },
+    { q: "Which Risk Management phase involves evaluating the likelihood and impact of identified risks?", opts: ["Risk Identification", "Risk Assessment", "Risk Treatment", "Risk Review"], ans: 1, expl: "Risk Assessment involves evaluating identified risks using criteria like likelihood and impact." },
+    { q: "Man-in-the-Middle attacks are classified as:", opts: ["Passive attacks", "Active attacks", "Distribution attacks", "Insider attacks"], ans: 1, expl: "MitM attacks are active attacks that intercept and potentially alter communications between two parties." },
+    { q: "Green Hat Hackers are best characterized as:", opts: ["Vigilantes attacking black hat hackers", "Newcomers eager to learn hacking skills in online communities", "Government-employed cyber operatives", "Security professionals conducting authorized audits"], ans: 1, expl: "Green Hat Hackers are newcomers eager to learn hacking skills, often participating in online forums." },
+    { q: "The lecture states that AI-driven pentesting will NOT:", opts: ["Help automate repetitive tasks", "Provide predictive analysis", "Replace human critical thinking and creativity", "Aid in advanced threat detection"], ans: 2, expl: "The lecture emphasizes AI won't replace humans because critical thinking and creativity remain indispensable." },
+    { q: "Lateral movement in cybersecurity refers to:", opts: ["Moving physically closer to the target system", "Moving across a network from one compromised system to others", "Transferring data from cloud to on-premises", "Updating software patches laterally across servers"], ans: 1, expl: "Lateral movement refers to techniques attackers use to progressively move through a network after initial compromise." },
+    { q: "Information Assurance (IA) includes all of the following processes EXCEPT:", opts: ["Designing network and user authentication strategies", "Identifying network vulnerabilities and threats", "Performing attacks on competitor organizations", "Providing information assurance training"], ans: 2, expl: "Attacking competitors is not an IA process. IA includes designing strategies, identifying vulnerabilities, and training." },
+    { q: "According to the lecture, what is the assessment weight of the Final Exam?", opts: ["25%", "35%", "45%", "55%"], ans: 2, expl: "The Final Exam is worth 45% of the total grade." }
+  ],
+  theory: {
+    q: "Explain the concept of Indicators of Compromise (IoCs). Describe the three types (Atomic, Computed, Behavioural) and the four categories (Email, Network, Host-Based, Behavioural). Provide one specific example for each category.",
+    model: "Indicators of Compromise (IoCs) are clues, artifacts, and forensic data found on a network or OS that indicate a potential intrusion or malicious activity.\n\nThree Types:\n• Atomic: Cannot be segmented into smaller parts; meaning unchanged in context. Examples: IP addresses (192.168.1.100), email addresses (attacker@evil.com).\n• Computed: Derived from data extracted from security incidents. Examples: MD5/SHA hash values of malware files, statistical anomalies in traffic.\n• Behavioural: Groupings of atomic and computed indicators combined using logic. Example: A specific IP (atomic) sending a known malware hash (computed) to port 443 at 3 AM (pattern).\n\nFour Categories with Examples:\n• Email Indicators: Sender's email address spoofing a trusted vendor (e.g., support@g00gle.com), suspicious subjects, or malicious attachments.\n• Network Indicators: URLs leading to phishing sites (e.g., http://login-bankmisr.evil.com), malicious domain names, or C2 server IP addresses.\n• Host-Based Indicators: Unknown filenames in system directories, suspicious registry key modifications, unauthorized DLLs loaded into processes.\n• Behavioural Indicators: A Word document spawning a PowerShell process, unusual outbound connections at odd hours, multiple failed logins followed by a successful one.\n\nKey IoCs from the lecture include: unusual privileged account activity, geographical anomalies, multiple login failures, increased database reads, unusual DNS requests, and signs of DDoS activity."
+  },
+  caseStudy: {
+    scenario: "A university in Cairo discovers that its student records system has been compromised. Investigation reveals the following timeline:\n- Week 1: An unknown entity performed WHOIS lookups and DNS enumeration on the university's domain.\n- Week 2: Port scanning activity detected against the university's web server.\n- Week 3: The web application's login page was found to have an SQL injection vulnerability that was exploited to dump the student database.\n- Week 4: Student grades were modified, and 50,000 student records (names, national IDs, grades) were posted on a dark web forum.\n- The attacker left a message: 'Education should be free — GradeHackers'",
+    questions: "1. Using the Cyber Kill Chain, map each week's events to the appropriate stage.\n2. Based on the attacker's message, classify the hacker type and their likely motivation.\n3. Apply the Diamond Model to this intrusion — identify all four core features.\n4. List at least 5 specific IoCs that the university's security team should look for in their investigation.",
+    model: "1. Cyber Kill Chain Mapping:\n• Week 1 (WHOIS/DNS enumeration) → Reconnaissance: Gathering publicly available network information.\n• Week 2 (Port scanning) → Reconnaissance (active): Identifying open ports and services.\n• Week 3 (SQL injection exploit) → Delivery + Exploitation: The SQL injection serves as both the delivery mechanism and exploitation of the web application vulnerability.\n• Week 4 (Grade modification, data dump) → Actions on Objectives: Achieving goals of data theft and disruption.\n• Note: Weaponization, Installation, and C2 may have been minimal since SQL injection can be a direct attack without persistent malware.\n\n2. Hacker Classification:\n• Type: Hacktivist — the message 'Education should be free' indicates political/social motivation.\n• Motivation: Promoting a social cause (free education), seeking recognition, creating public embarrassment for the institution.\n\n3. Diamond Model:\n• Adversary: 'GradeHackers' group (hacktivist, likely students or education activists).\n• Victim: The Cairo university (students, staff, the student records system).\n• Capability: WHOIS/DNS reconnaissance tools, port scanner (e.g., Nmap), SQL injection techniques.\n• Infrastructure: The university's web server (exploited), dark web forum (for data dump), attacker's systems for scanning.\n\n4. IoCs to investigate:\n• Network: Source IP addresses of the WHOIS lookups and port scans.\n• Network: Unusual SQL query patterns in web server logs (SQL injection signatures like OR 1=1).\n• Host-Based: Modified database records (grade changes — file/data integrity changes).\n• Behavioural: Large database export queries (increased database read volume).\n• Network: Connections to dark web services or unusual outbound data transfers.\n• Email: Any communications from 'GradeHackers' or related accounts.\n• Host-Based: Web server access logs showing the exploitation timeline."
+  }
+},
+
+// ═══════════════════════════════════════════
+// VERSION E
+// ═══════════════════════════════════════════
+{
+  id: "E",
+  mcqs: [
+    { q: "Authenticity in information security ensures:", opts: ["Data cannot be intercepted during transmission", "Systems are available 24/7", "The quality of being genuine in communications and documents", "All data is encrypted at rest"], ans: 2, expl: "Authenticity refers to the characteristic that ensures the quality of being genuine." },
+    { q: "Which attack classification is based on the ORIGIN of the attack?", opts: ["Active vs. Passive", "Internal vs. External", "Basic vs. APT", "Criminal vs. Political"], ans: 1, expl: "Classification based on origin includes External Attacks (from outside) and Internal Attacks (from within)." },
+    { q: "A watering hole attack is an example of which Cyber Kill Chain stage?", opts: ["Reconnaissance", "Weaponization", "Delivery", "Command and Control"], ans: 2, expl: "Watering hole attacks (compromising websites visited by targets) fall under the Delivery stage." },
+    { q: "What distinguishes Tactical CTI from Strategic CTI?", opts: ["Tactical is for executives; Strategic is for SOC teams", "Tactical focuses on attacker TTPs; Strategic focuses on high-level changing risks", "They are identical in scope", "Strategic is short-term; Tactical is long-term"], ans: 1, expl: "Tactical CTI focuses on attackers' TTPs (consumed by IT/SOC managers); Strategic CTI covers high-level risks (consumed by executives)." },
+    { q: "In the MITRE ATT&CK framework, the Enterprise matrix is derived from which Kill Chain stages?", opts: ["Reconnaissance and Weaponize only", "Deliver, Exploit, Install, Command and Control, and Actions on Objectives", "Only the Actions on Objectives stage", "All 7 stages equally"], ans: 1, expl: "Enterprise ATT&CK covers the later stages: Deliver, Exploit, Install, C2, and Actions on Objectives." },
+    { q: "Which vulnerability arises from setting weak passwords for system accounts?", opts: ["TCP/IP protocol vulnerability", "System account vulnerability", "Network device vulnerability", "Internet service misconfiguration"], ans: 1, expl: "System account vulnerabilities originate from setting weak passwords for system accounts." },
+    { q: "The Egyptian Cybercrime Law covers how many types of cybercrimes?", opts: ["10", "15", "23", "50"], ans: 2, expl: "Law 175/2018 targets 23 types of cybercrimes." },
+    { q: "Service providers in Egypt are required to retain data for:", opts: ["30 days", "90 days", "180 days", "365 days"], ans: 2, expl: "Egyptian law requires service providers to retain data for 180 days." },
+    { q: "Which of the following best describes a botnet?", opts: ["A network of compromised computers controlled remotely by an attacker", "A legitimate network testing tool", "A type of firewall configuration", "An encryption algorithm"], ans: 0, expl: "A botnet is a network of compromised computers (bots/zombies) controlled remotely by an attacker." },
+    { q: "DNS and ARP poisoning are classified as:", opts: ["Passive attacks", "Active attacks", "Close-in attacks", "Distribution attacks"], ans: 1, expl: "DNS and ARP poisoning are active attacks that tamper with network communications." },
+    { q: "The Risk Matrix plots which two dimensions?", opts: ["Cost and Time", "Likelihood (Probability) and Impact (Severity)", "Attack Surface and Defense Depth", "Internal vs External threats"], ans: 1, expl: "A risk matrix plots the likelihood (probability) of a risk against its impact (severity)." },
+    { q: "ShellGPT, as mentioned in the lecture, is:", opts: ["A type of malware", "An AI-powered tool for ethical hackers and cybersecurity professionals", "A programming language for hacking", "An Egyptian cybersecurity law"], ans: 1, expl: "ShellGPT is an AI-powered tool that ethical hackers and cybersecurity professionals can use for various tasks." },
+    { q: "What does the lecture identify as the MAIN reason AI will not replace human pentesters?", opts: ["AI is too expensive", "AI lacks internet access", "Critical thinking and creativity remain indispensable", "AI cannot run on modern hardware"], ans: 2, expl: "The lecture states critical thinking and creativity will remain indispensable in cybersecurity." },
+    { q: "Insider attacks are characterized by:", opts: ["External hackers using stolen credentials", "Employees using privileged access to violate rules or cause threats", "Physical break-ins to server rooms", "Nation-state cyber operations"], ans: 1, expl: "Insider attacks involve using privileged access to violate rules or intentionally cause a threat to the organization." },
+    { q: "In the CIA triad diagram shown in the lecture, 'Data' is positioned:", opts: ["Outside the triangle", "At the center of the triangle", "Only associated with Confidentiality", "At the top vertex"], ans: 1, expl: "In the CIA triad triangle, Data is positioned at the center, protected by all three elements." },
+    { q: "The course assessment allocates what percentage to Assignments?", opts: ["5%", "10%", "15%", "25%"], ans: 2, expl: "Assignments are worth 15% of the total grade." }
+  ],
+  theory: {
+    q: "Define and compare the following cybersecurity terms: Threat, Vulnerability, Attack, Adversary, Exploit, and Risk. Explain how they relate to each other using the attack equation from the lecture.",
+    model: "Definitions and Comparisons:\n\n• Threat: Any potential danger that could exploit a vulnerability to cause harm. It's the possibility of a negative event. (e.g., a ransomware group targeting healthcare).\n\n• Vulnerability: A weakness in an asset (system, network, process) that can be exploited by threat actors. Common causes include misconfiguration, poor design, inherent technology weakness, and careless users.\n\n• Attack: An intentional action to breach security by exploiting vulnerabilities. The lecture defines: ATTACK = MOTIVE (Goal) + METHOD (TTP) + WEAKNESS (Vulnerability).\n\n• Adversary: An entity (person, group, nation-state) that conducts or intends to conduct detrimental activities against an organization. Also called threat actors.\n\n• Exploit: A piece of code, tool, or technique that takes advantage of a vulnerability to compromise a system. It's the practical implementation of attacking a weakness.\n\n• Risk: The effect of uncertainty on objectives — the probability of a threat exploiting a vulnerability multiplied by the impact. Risk = Likelihood × Impact.\n\nHow they relate (using the attack equation):\nAn adversary (threat actor) has a MOTIVE (goal) and uses a METHOD (TTPs including exploits) to target a WEAKNESS (vulnerability), resulting in an ATTACK. The probability and impact of this occurring constitutes the RISK. A threat without a vulnerability creates no risk; a vulnerability without a threat creates no risk. Both must exist for risk, and an attack occurs when an adversary actively combines their method with the target's weakness."
+  },
+  caseStudy: {
+    scenario: "You are the newly hired cybersecurity consultant for an Egyptian bank. During your first week, you observe the following:\n- The bank uses default passwords on several network routers and switches.\n- Employees share login credentials and write passwords on sticky notes.\n- The web banking application hasn't been patched in 8 months.\n- There is no intrusion detection system (IDS) in place.\n- Security awareness training has never been conducted.\n- The bank handles customer credit card transactions but has never heard of PCI DSS.\n\nAdditionally, last month a competitor bank suffered a breach where attackers used spearphishing to gain initial access, then moved laterally through the network to exfiltrate customer data.",
+    questions: "1. Categorize each vulnerability you've identified (Technological, Configuration, or Human Factor).\n2. Using the Defense-in-Depth model, recommend security controls for at least 4 different layers.\n3. Apply the adaptive security strategy (Protect, Detect, Respond, Predict) to create a security improvement plan.\n4. What specific information security laws and standards should this bank comply with?",
+    model: "1. Vulnerability Categorization:\n• Default passwords on routers/switches → Configuration Vulnerability (default passwords and settings).\n• Shared credentials and sticky note passwords → Human Factor / Configuration Vulnerability (user account vulnerabilities, insecure transmission of credentials).\n• Unpatched web banking app → Technological Vulnerability (operating system/application vulnerability — not patched with latest updates).\n• No IDS → Configuration/Design Vulnerability (insecure network design).\n• No security awareness training → Human Factor Vulnerability (careless approach of end users).\n• PCI DSS non-compliance → Regulatory/Configuration gap.\n\n2. Defense-in-Depth Layers:\n• Data Layer: Encrypt all customer data at rest and in transit; implement database activity monitoring.\n• Application Layer: Patch the web banking application immediately; implement WAF; conduct regular vulnerability assessments.\n• Host Layer: Deploy endpoint protection and anti-malware on all workstations and servers.\n• Internal Network Layer: Deploy IDS/IPS; implement network segmentation to isolate critical banking systems.\n• Perimeter Layer: Configure firewalls properly; change all default passwords on network devices; implement VPN for remote access.\n• Policies & Awareness Layer: Implement password policies (complexity, rotation, no sharing); conduct mandatory security awareness training.\n\n3. Adaptive Security Strategy:\n• PROTECT: Implement Defense-in-Depth (patching, password policies, encryption, firewalls, MFA). Change all default credentials immediately.\n• DETECT: Deploy IDS/IPS and SIEM for continuous monitoring. Implement logging on all critical systems. Set alerts for IoCs like multiple login failures and unusual data access.\n• RESPOND: Create an incident response plan. Establish an IR team. Define escalation procedures. Learn from the competitor's breach.\n• PREDICT: Subscribe to threat intelligence feeds relevant to Egyptian banking. Conduct regular vulnerability assessments and penetration tests. Monitor threat landscape for banking-sector attacks.\n\n4. Applicable Laws and Standards:\n• PCI DSS: Mandatory for handling credit card transactions — the bank must comply immediately.\n• Egyptian Law 175/2018: Must ensure defenses against the 23 types of cybercrimes.\n• Egyptian Law 151/2020: Must protect customer personal data, appoint a data protection officer.\n• ISO/IEC 27001: Should pursue certification to demonstrate security management maturity.\n• Central Bank of Egypt regulations: Banking-specific cybersecurity requirements."
+  }
+}
+];
+
+// ── Rendering Engine ──
+function buildApp() {
+  const tabsEl = document.getElementById('tabs');
+  const mainEl = document.getElementById('main');
+  
+  QUIZZES.forEach((quiz, qi) => {
+    // Tab
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (qi === 0 ? ' active' : '');
+    btn.textContent = `Version ${quiz.id}`;
+    btn.onclick = () => switchTab(qi);
+    tabsEl.appendChild(btn);
+
+    // Panel
+    const panel = document.createElement('div');
+    panel.className = 'quiz-panel' + (qi === 0 ? ' active' : '');
+    panel.id = `panel-${qi}`;
+
+    // Score bar
+    panel.innerHTML = `
+      <div class="score-bar">
+        <div><span class="score-label">MCQ Score: </span><span class="score-value" id="score-${qi}">0 / 16</span></div>
+        <button class="reset-btn" onclick="resetQuiz(${qi})">RESET</button>
+      </div>
+    `;
+
+    // MCQs
+    quiz.mcqs.forEach((m, mi) => {
+      const block = document.createElement('div');
+      block.className = 'q-block';
+      block.id = `q-${qi}-${mi}`;
+      const letters = ['A','B','C','D'];
+      block.innerHTML = `
+        <div class="q-num">Question ${mi + 1} of 16</div>
+        <div class="q-text">${m.q}</div>
+        <div class="options">
+          ${m.opts.map((o, oi) => `
+            <div class="option" id="opt-${qi}-${mi}-${oi}" onclick="selectOption(${qi},${mi},${oi})">
+              <span class="letter">${letters[oi]}</span>
+              <span class="opt-text">${o}</span>
+            </div>
+          `).join('')}
+        </div>
+        <button class="reveal-btn" id="reveal-${qi}-${mi}" onclick="revealAnswer(${qi},${mi})">👁 SHOW ANSWER</button>
+        <div class="feedback" id="fb-${qi}-${mi}"></div>
+      `;
+      panel.appendChild(block);
+    });
+
+    // Theory Section
+    const theoryLabel = document.createElement('div');
+    theoryLabel.className = 'section-label';
+    theoryLabel.textContent = 'Theoretical Question';
+    panel.appendChild(theoryLabel);
+
+    const theoryBlock = document.createElement('div');
+    theoryBlock.className = 'open-q';
+    theoryBlock.innerHTML = `
+      <div class="q-num">Question 17 — Theory</div>
+      <div class="q-text">${quiz.theory.q}</div>
+      <textarea placeholder="Write your answer here..."></textarea>
+      <button class="reveal-btn" onclick="this.nextElementSibling.classList.toggle('show'); this.textContent = this.nextElementSibling.classList.contains('show') ? '👁 HIDE MODEL ANSWER' : '👁 SHOW MODEL ANSWER';">👁 SHOW MODEL ANSWER</button>
+      <div class="model-answer"><strong>Model Answer</strong>${quiz.theory.model.replace(/\n/g, '<br>')}</div>
+    `;
+    panel.appendChild(theoryBlock);
+
+    // Case Study Section
+    const caseLabel = document.createElement('div');
+    caseLabel.className = 'section-label';
+    caseLabel.textContent = 'Case Study';
+    panel.appendChild(caseLabel);
+
+    const caseBlock = document.createElement('div');
+    caseBlock.className = 'open-q';
+    caseBlock.innerHTML = `
+      <div class="q-num">Question 18 — Case Study</div>
+      <div class="q-text" style="margin-bottom:0.6rem;"><strong>Scenario:</strong><br>${quiz.caseStudy.scenario.replace(/\n/g, '<br>')}</div>
+      <div class="q-text" style="font-size:0.88rem; color:var(--gold);"><strong>Questions:</strong><br>${quiz.caseStudy.questions.replace(/\n/g, '<br>')}</div>
+      <textarea placeholder="Write your answer here..." style="min-height:180px;"></textarea>
+      <button class="reveal-btn" onclick="this.nextElementSibling.classList.toggle('show'); this.textContent = this.nextElementSibling.classList.contains('show') ? '👁 HIDE MODEL ANSWER' : '👁 SHOW MODEL ANSWER';">👁 SHOW MODEL ANSWER</button>
+      <div class="model-answer"><strong>Model Answer</strong>${quiz.caseStudy.model.replace(/\n/g, '<br>')}</div>
+    `;
+    panel.appendChild(caseBlock);
+
+    mainEl.appendChild(panel);
+  });
+}
+
+// ── State ──
+const state = QUIZZES.map(() => ({ answers: new Array(16).fill(-1), score: 0 }));
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.quiz-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function selectOption(qi, mi, oi) {
+  if (state[qi].answers[mi] !== -1) return; // already answered
+  state[qi].answers[mi] = oi;
+  const correct = QUIZZES[qi].mcqs[mi].ans;
+  const isCorrect = oi === correct;
+
+  // Style selected
+  const optEl = document.getElementById(`opt-${qi}-${mi}-${oi}`);
+  optEl.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+
+  // If wrong, reveal correct
+  if (!isCorrect) {
+    document.getElementById(`opt-${qi}-${mi}-${correct}`).classList.add('reveal-correct');
+  }
+
+  // Disable all
+  for (let i = 0; i < 4; i++) document.getElementById(`opt-${qi}-${mi}-${i}`).classList.add('disabled');
+
+  // Feedback
+  const fb = document.getElementById(`fb-${qi}-${mi}`);
+  fb.className = `feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+  fb.innerHTML = isCorrect
+    ? `✓ Correct! ${QUIZZES[qi].mcqs[mi].expl}`
+    : `✗ Incorrect. ${QUIZZES[qi].mcqs[mi].expl}`;
+
+  // Hide reveal button
+  document.getElementById(`reveal-${qi}-${mi}`).classList.add('hidden');
+
+  // Block style
+  document.getElementById(`q-${qi}-${mi}`).classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  // Score
+  if (isCorrect) state[qi].score++;
+  document.getElementById(`score-${qi}`).textContent = `${state[qi].score} / 16`;
+}
+
+function revealAnswer(qi, mi) {
+  if (state[qi].answers[mi] !== -1) return;
+  const correct = QUIZZES[qi].mcqs[mi].ans;
+  document.getElementById(`opt-${qi}-${mi}-${correct}`).classList.add('reveal-correct');
+  
+  const fb = document.getElementById(`fb-${qi}-${mi}`);
+  fb.className = 'feedback show correct';
+  fb.innerHTML = `💡 Answer: ${['A','B','C','D'][correct]}. ${QUIZZES[qi].mcqs[mi].expl}`;
+  
+  document.getElementById(`reveal-${qi}-${mi}`).classList.add('hidden');
+  
+  // Mark as answered (no score)
+  state[qi].answers[mi] = -2; // revealed, not scored
+}
+
+function resetQuiz(qi) {
+  state[qi].answers.fill(-1);
+  state[qi].score = 0;
+  document.getElementById(`score-${qi}`).textContent = '0 / 16';
+  
+  for (let mi = 0; mi < 16; mi++) {
+    document.getElementById(`q-${qi}-${mi}`).className = 'q-block';
+    document.getElementById(`reveal-${qi}-${mi}`).classList.remove('hidden');
+    document.getElementById(`fb-${qi}-${mi}`).className = 'feedback';
+    document.getElementById(`fb-${qi}-${mi}`).innerHTML = '';
+    for (let oi = 0; oi < 4; oi++) {
+      const opt = document.getElementById(`opt-${qi}-${mi}-${oi}`);
+      opt.className = 'option';
+    }
+  }
+}
+
+buildApp();
+</script>
+</body>
+</html>
